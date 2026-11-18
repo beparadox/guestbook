@@ -2,6 +2,7 @@ import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, it } from 'vitest';
 import { GuestbookStack } from '../lib/guestbook-stack';
+import { CachePolicy } from 'aws-cdk-lib/aws-cloudfront';
 
 const synth = () =>
   Template.fromStack(new GuestbookStack(new App(), 'Test', { env: { region: 'us-east-1' } }));
@@ -29,7 +30,19 @@ describe('GuestbookStack', () => {
           ViewerProtocolPolicy: 'redirect-to-https',
           Compress: true,
         }),
+        CacheBehaviors: Match.arrayWith([
+          Match.objectLike({
+            PathPattern: 'api/*',
+            CachePolicyId: CachePolicy.CACHING_DISABLED.cachePolicyId,
+          }),
+        ]),
       }),
+    });
+  });
+
+  it('There is a Lambda function on nodejs22.x', () => {
+    t.hasResourceProperties('AWS::Lambda::Function', {
+      Runtime: 'nodejs22.x',
     });
   });
 });

@@ -1,9 +1,34 @@
+import { useEffect, useState } from 'react';
+
 function App() {
+  const [status, setStatus] = useState<'loading' | 'ok' | 'down'>('loading');
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((response) => response.json())
+      .then((body) => {
+        if (body.ok === true) {
+          setStatus('ok');
+        } else {
+          setStatus('down');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching data:', error);
+        setStatus('down');
+      });
+  }, []);
+
   return (
     <>
       <section id="center">
         <div>
           <h1>Guestbook coming soon</h1>
+        </div>
+
+        <div>
+          <h2>Check API Health</h2>
+          <p>API: {status}</p>
         </div>
       </section>
 

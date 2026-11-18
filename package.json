@@ -5,7 +5,8 @@
   "type": "module",
   "workspaces": [
     "frontend",
-    "infra"
+    "infra",
+    "backend"
   ],
   "engines": {
     "node": ">=22"
